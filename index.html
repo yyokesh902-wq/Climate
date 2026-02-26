@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration · Frontend assignment</title>
+    <!-- clean, modern styling – no external libraries -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .page-card {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.25);
+            overflow: hidden;
+            padding: 2rem 2.2rem 1.5rem 2.2rem;
+        }
+        /* headings & typography */
+        h1 {
+            font-size: 2.3rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #0B2A4A, #1D4E6F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+        .event-description {
+            font-size: 1.1rem;
+            color: #2c3e4f;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #4f9da6;
+            padding-left: 1.2rem;
+            background: #f0f8fa;
+            border-radius: 0 20px 20px 0;
+            line-height: 1.5;
+        }
+        /* event info grid (replacing plain list/table) – clean & readable */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.8rem;
+            background: #e9f2f5;
+            border-radius: 30px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2.2rem;
+            border: 1px solid #cde0e7;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .info-tag {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1e5a6c;
+        }
+        .info-value {
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #0a2c3b;
+        }
+        /* fieldsets – main grouping */
+        fieldset {
+            border: 2px solid #dbeaf0;
+            border-radius: 24px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            background: white;
+            box-shadow: 0 4px 10px #eef5f9;
+        }
+        legend {
+            background: white;
+            padding: 0.4rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: #144a5e;
+            border: 2px solid #c3dce8;
+            border-radius: 60px;
+            margin-left: 0.5rem;
+            box-shadow: 0 2px 6px #deecf3;
+        }
+        /* form row layout */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem 2rem;
+            margin-bottom: 1.2rem;
+        }
+        .input-group {
+            flex: 1 1 200px;
+            min-width: 190px;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1e4b60;
+            margin-bottom: 0.25rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1.5px solid #cbdae3;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            background: white;
+            transition: 0.15s;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #2e8b9e;
+            box-shadow: 0 0 0 4px rgba(55, 148, 165, 0.15);
+        }
+        /* radio / checkbox groups */
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+            background: #f4fafd;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #d3e3ed;
+        }
+        .radio-group label, .checkbox-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 400;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        input[type="radio"], input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.2rem;
+            accent-color: #1f7a8c;
+            transform: scale(1.1);
+        }
+        /* file input subtle */
+        input[type="file"] {
+            padding: 0.4rem 0.8rem;
+        }
+        /* button row */
+        .action-buttons {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin: 1.8rem 0 1rem;
+        }
+        .btn {
+            border: none;
+            padding: 0.9rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            background: white;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 40, 50, 0.1);
+        }
+        .btn-primary {
+            background: #1b5e79;
+            color: white;
+            border-color: #124c63;
+        }
+        .btn-primary:hover {
+            background: #0f455b;
+            transform: scale(1.02);
+        }
+        .btn-reset {
+            background: #f1f9fc;
+            border-color: #b3cfdd;
+            color: #144f64;
+        }
+        .btn-reset:hover {
+            background: #e2f0f7;
+        }
+        /* registered participants table (static) */
+        .table-section {
+            margin: 2.5rem 0 1.8rem;
+        }
+        .table-section h2 {
+            font-size: 1.7rem;
+            font-weight: 550;
+            color: #144357;
+            border-bottom: 4px dotted #b3d3e2;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .participants-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #f2f8fc;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px #d9eaf3;
+        }
+        .participants-table th {
+            background: #c5ddee;
+            color: #052c39;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            padding: 1rem 0.8rem;
+            text-align: left;
+        }
+        .participants-table td {
+            padding: 0.9rem 0.8rem;
+            border-bottom: 1px solid #cde0eb;
+            color: #193e4e;
+        }
+        .participants-table tr:last-child td {
+            border-bottom: none;
+        }
+        /* confirmation checkbox */
+        .confirm-box {
+            background: #e7f3f8;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 0.5rem 0 2rem;
+            border: 1px solid #b6d3e5;
+        }
+        .confirm-box label {
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+        /* footer */
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #ddecf5;
+            border-radius: 40px;
+            padding: 1.2rem 2rem;
+            font-size: 0.95rem;
+            color: #163845;
+            margin-top: 2rem;
+        }
+        .footer-contact span {
+            font-weight: 600;
+            color: #02212b;
+        }
+        .copyright {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        hr {
+            border: none;
+            border-top: 2px dashed #bfdae9;
+            margin: 1.2rem 0;
+        }
+        /* small tweaks */
+        .small-note {
+            font-size: 0.8rem;
+            color: #41758b;
+            margin-top: 0.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-card">
+        <!-- Event Title and Description -->
+        <h1>⚡ InnovateFront · 2026 Workshop</h1>
+        <div class="event-description">
+            A hands‑on session for builders — design thinking, rapid prototyping & collaboration. 
+            Open to students, developers, and creators.
+        </div>
+
+        <!-- Event Information Section (grid style, list-like semantics) -->
+        <div class="info-grid">
+            <div class="info-item"><span class="info-tag">📅 Event Date</span><span class="info-value">Saturday, 18 April 2026</span></div>
+            <div class="info-item"><span class="info-tag">⏰ Time</span><span class="info-value">10:00 AM – 4:00 PM (IST)</span></div>
+            <div class="info-item"><span class="info-tag">📍 Venue</span><span class="info-value">CIVIC HALL · Lab 3, Tech Park</span></div>
+            <div class="info-item"><span class="info-tag">🧑‍💼 Organizer</span><span class="info-value">Code Campus Club</span></div>
+        </div>
+
+        <!-- ========== REGISTRATION FORM ========== -->
+        <form id="registrationForm" onsubmit="return false;"> <!-- no page reload, we handle via js later if needed -->
+            <!-- PERSONAL INFORMATION FIELDSET -->
+            <fieldset>
+                <legend>🧑 Personal Information</legend>
+                <div class="form-row">
+                    <div class="input-group"><label>Full name *</label><input type="text" placeholder="e.g., Priya Sharma" id="fullName" required></div>
+                    <div class="input-group"><label>Email address *</label><input type="email" placeholder="priya@example.com" id="email" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group"><label>Phone number *</label><input type="tel" placeholder="98765 43210" id="phone" required></div>
+                    <div class="input-group"><label>Date of birth</label><input type="date" id="dob"></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="gender" value="Female"> Female</label>
+                            <label><input type="radio" name="gender" value="Male"> Male</label>
+                            <label><input type="radio" name="gender" value="Other"> Other</label>
+                            <label><input type="radio" name="gender" value="Prefer not to say" checked> Prefer not</label>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- EVENT SELECTION FIELDSET -->
+            <fieldset>
+                <legend>🎯 Event & participation</legend>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>Select workshop track *</label>
+                        <select id="eventSelect">
+                            <option value="Frontend essentials">Frontend essentials (HTML/CSS/JS)</option>
+                            <option value="UI/UX mini-hack">UI/UX mini‑hack</option>
+                            <option value="AI for interfaces">AI for interfaces</option>
+                            <option value="Career & portfolio">Career & portfolio</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Mode of participation</label>
+                        <div class="radio-group">   <!-- using radio to force single choice (online/offline) as per typical -->
+                            <label><input type="radio" name="mode" value="Online" checked> Online</label>
+                            <label><input type="radio" name="mode" value="Offline"> Offline (onsite)</label>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- ADDITIONAL DETAILS FIELDSET -->
+            <fieldset>
+                <legend>📋 Additional info</legend>
+                <div class="form-row">
+                    <div class="input-group"><label>College / Company</label><input type="text" placeholder="e.g., MIT or Self-employed" id="organization"></div>
+                    <div class="input-group"><label>Upload ID proof (optional)</label><input type="file" id="idFile" accept=".pdf,.jpg,.png"></div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group" style="flex:2;">
+                        <label>Comments / expectations</label>
+                        <textarea rows="2" placeholder="What do you hope to learn? ..." id="comments"></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Form controls + confirmation checkbox (inside flow) -->
+            <div class="confirm-box">
+                <input type="checkbox" id="confirmCheck" checked> 
+                <label for="confirmCheck">✅ I confirm that the above details are correct.</label>
+            </div>
+
+            <div class="action-buttons">
+                <button type="button" class="btn btn-primary" id="fakeSubmit">Submit registration</button>
+                <button type="reset" class="btn btn-reset">Reset form</button>
+            </div>
+            <div class="small-note">* Level‑1 static version — submit does not add to table (JS ready for level‑2).</div>
+        </form>
+
+        <!-- Registered participants table (static with dummy row) -->
+        <div class="table-section">
+            <h2>📋 Registered participants (sample)</h2>
+            <table class="participants-table" id="participantTable">
+                <thead>
+                    <tr><th>Name</th><th>Email</th><th>Phone</th><th>Event</th><th>Mode</th></tr>
+                </thead>
+                <tbody>
+                    <!-- one dummy static row as required -->
+                    <tr>
+                        <td>Rahul Mehta</td>
+                        <td>rahul.m@example.com</td>
+                        <td>9988776655</td>
+                        <td>Frontend essentials</td>
+                        <td>Online</td>
+                    </tr>
+                    <!-- Additional dummy to make it realistic but still static -->
+                    <tr>
+                        <td>Anjali Krishnan</td>
+                        <td>anjali.k@college.edu</td>
+                        <td>9123456780</td>
+                        <td>UI/UX mini‑hack</td>
+                        <td>Offline</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="small-note" style="margin-top:0.5rem;">⬆️ Static placeholder (dynamic in Level-2).</p>
+        </div>
+
+        <!-- FOOTER SECTION with contact and copyright -->
+        <footer>
+            <div class="footer-contact"><span>📧 help@innovatefront.dev</span> &nbsp; | &nbsp; <span>📞 +91 80 2347 8900</span> (help desk)</div>
+            <div class="copyright">© 2026 InnovateFront · assignment demo</div>
+        </footer>
+    </div>
+
+    <!-- Very lightweight JavaScript for Level‑1: just a dummy alert to confirm structure, 
+         also showing that reset works & console info. No dynamic table manipulation (Level‑2) -->
+    <script>
+        (function() {
+            // get submit button and give feedback (no actual table push – just simulating)
+            const submitBtn = document.getElementById('fakeSubmit');
+            const confirmBox = document.getElementById('confirmCheck');
+            const form = document.getElementById('registrationForm');
+
+            // Optional: show collected data on submit (static preview, but keeps Level‑1 spirit)
+            submitBtn.addEventListener('click', function(e) {
+                if (!confirmBox.checked) {
+                    alert('Please confirm that the details are correct (checkbox).');
+                    return;
+                }
+
+                // simple required fields check (just friendly)
+                const name = document.getElementById('fullName').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+
+                if (!name || !email || !phone) {
+                    alert('Name, email and phone are required (basic validation).');
+                    return;
+                }
+
+                // Dummy message: static table not updated (Level‑1 requirement)
+                alert('✅ (Level‑1) Registration received. In Level‑2 this would add to the table.\n\nSubmitted data:\n' +
+                      `Name: ${name}\nEmail: ${email}\nEvent: ${document.getElementById('eventSelect').value}`);
+                
+                // you could log to console
+                console.log('form data (level1):', {
+                    name, email, phone,
+                    dob: document.getElementById('dob').value,
+                    gender: document.querySelector('input[name="gender"]:checked')?.value,
+                    event: document.getElementById('eventSelect').value,
+                    mode: document.querySelector('input[name="mode"]:checked')?.value,
+                    org: document.getElementById('organization').value,
+                    comments: document.getElementById('comments').value,
+                    confirm: confirmBox.checked
+                });
+            });
+
+            // Reset button is native <button type="reset"> works inside form, but we attach extra console clear
+            // (just for demonstration)
+            form.addEventListener('reset', function() {
+                // tiny delay to let native reset do its job, then log
+                setTimeout(() => {
+                    console.log('Form was reset (all fields back to default)');
+                }, 10);
+            });
+
+            // Additional: highlight that the table is static (just a reminder)
+            console.log('Level‑1 event page ready — table static, sample rows shown.');
+        })();
+    </script>
+
+    <!-- Optional extra style for better file input (no functionality needed) -->
+</body>
+</html>
